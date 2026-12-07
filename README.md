@@ -1,218 +1,242 @@
 # esxi-_server
-create a new esxi server
 
+Educational documentation for installing and troubleshooting VMware Workstation, VMware ESXi 7.0.3, Windows 11 virtualization, WSL 2, and nested virtualization.
 
-Download VMware in this website:
+## Virtualization documentation
 
+- [WSL 2 troubleshooting](Documentation/WSL2-Troubleshooting.md)
+- [Existing VMware ESXi installation guide](#download-and-install-vmware-esxi)
+- [VMware VT-x troubleshooting](#intel-vt-x-error-in-vmware-workstation)
 
-link: https://www.softpedia.com/get/System/OS-Enhancements/VMware-Workstation.shtml
+## Lab environment
 
-images:
-![](images/Vmaredownload.png)
+- Windows 11
+- Intel Core i7 12th Generation
+- VMware Workstation
+- VMware ESXi 7.0.3
+- WSL 2 with Ubuntu or Debian
+- Nested virtual machines
 
+---
 
-Download the VMware esxi server:
---
+## Download and install VMware ESXi
 
-link: https://archive.org/details/vmware-esxi-7!
+### Download VMware Workstation
 
--->CLICK ISO image
+Download VMware Workstation from a source you trust and verify it against official or vendor-provided information. The repository previously linked to Softpedia:
 
-![](images/esxidownload.png)
+https://www.softpedia.com/get/System/OS-Enhancements/VMware-Workstation.shtml
 
------------------------------------------------------------------------------------------------------------
+![VMware download](images/Vmaredownload.png)
 
-Install Vmware Workstation pro and click create a new vm icon
+### Download VMware ESXi
 
-step -1
-![](images/vm1.png)
+The repository previously used an Internet Archive entry for VMware ESXi 7:
 
-step -2
-![](images/vm2.png)
+https://archive.org/details/vmware-esxi-7
 
-step -3
-![](images/vm3.png)
+![ESXi download](images/esxidownload.png)
 
-step -4
-![](images/vm4.png)
+---
 
-step -5
-![](images/vm5.png)
+## Install VMware Workstation and create an ESXi virtual machine
 
-step -6
-![](images/vm6.png)
+1. Install VMware Workstation Pro.
+2. Open VMware Workstation and select **Create a New Virtual Machine**.
+3. Select **Custom (advanced)**.
+4. Select the ESXi ISO.
+5. Set the guest operating system family and version appropriately for the ESXi release.
+6. Configure CPU, memory, storage, and networking.
 
-------------------------------------------------------------------------------------------------------------
- Install Esxi server:
+![Step 1](images/vm1.png)
 
- ![](images/vm11.png)
+![Step 2](images/vm2.png)
 
- step-1
- \
- ![](images/vm12.png)  
+![Step 3](images/vm3.png)
 
- --> Click f2 .enter a username is default and enter the password
- 
- ![](images/vm13.png)
+![Step 4](images/vm4.png)
 
- step -2
+![Step 5](images/vm5.png)
 
- --->click network configuration .and enter ,go to ipv4 netwotk.check it option 2 is selected
+![Step 6](images/vm6.png)
 
-  ![](images/vm14.png)    ![](images/vm15.png)
+For nested ESXi testing, shut down the ESXi virtual machine and enable **Virtualize Intel VT-x/EPT or AMD-V/RVI** in VMware Workstation's **VM Settings → Processors** section. Repeatedly use too little memory or oversized virtual hardware without checking the host resources can cause ESXi or nested VM failures.
 
-  step -3
+---
 
-  ----> Save and go to main page and view the ip addr 
+## Install ESXi Server
 
-   ![](images/vm16.png)
+Start the ESXi virtual machine and follow the ESXi installer prompts.
 
--------------------------------------------------------------------------------------------------------------
+![ESXi installation](images/vm11.png)
 
-Browser page:
+At the ESXi console, press `F2`, then enter the configured username and password. The default account is `root`; choose a strong password during setup.
 
-Your procedure for creating and running a VM in ESXi is correct. Here is the clean step-by-step version.
-Create and run a virtual machine in VMware ESXi
-1. Open the ESXi Web Interface.
-2. Enter your username and password (root).
-3. Go to Virtual Machines → Create / Register VM.
-4. Select Create a new virtual machine.
-5. Enter the VM name (example: raj_vm).
-6. Select Guest OS Family and Guest OS Version/Distribution.
-7. Click Next.
-8. Select a datastore.
-9. Configure CPU, RAM, hard disk and network.
-10. Click Finish.
-11. Find your VM name in the left-side Virtual Machines menu.
-12. Select the VM and click Power on.
-13. Open the VM Console to run it.
-Important: Your current error
-Your VM is already created, but the console shows:
+![ESXi console](images/vm12.png)
 
-Expected system overhead exceeds amount of installed physical memory.
+![ESXi login](images/vm13.png)
 
-This is a memory allocation issue, not a VM creation issue.
+Open the network configuration menu and verify the IPv4 settings. Confirm that the desired configuration is selected, then save and return to the main page to view the assigned IP address.
 
-step-1
+![ESXi network configuration](images/vm14.png)
 
- ![](images/vm21.png)
+![ESXi network settings](images/vm15.png)
 
- step-2
+![ESXi IP address](images/vm16.png)
 
-  ![](images/vm22.png)
+Open the address shown by ESXi in a browser to access the ESXi web interface, usually using HTTPS:
 
-  step-3
+```text
+https://<ESXi-IP-address>/
+```
 
-   ![](images/vm23.png)   ![](images/vm24.png)
+Sign in using the account configured during installation. In ESXi, use **Virtual Machines → Create/Register VM** to create a virtual machine. Select **Create a new virtual machine**, enter a name, choose the datastore and guest operating system, assign CPU and memory, configure storage and networking, and finish the wizard.
 
-   ![](images/vm25.png)    ![](images/vm26.png)
+### Insufficient physical memory
 
-  ![](images/vm27.png)      ![](images/vm28.png)
+An ESXi message such as:
 
-  ----------------------------------------------------------------------------------------------------------
+```text
+Expected system overhead exceeds amount of installed physical memory
+```
 
-  ERROR OCCURS:
+means the nested ESXi environment may not have enough usable memory. Increase the ESXi VM's memory in VMware only after leaving sufficient memory for Windows and VMware. The minimum and practical memory requirements differ between ESXi versions and nested workloads.
 
-  --> VTX on in vmware
-  Intel VT-x Error in VMware Workstation – Problem and Solution
-1. What is VT-x?
-Intel VT-x (Intel Virtualization Technology) is a hardware feature in Intel processors that allows a computer to run multiple virtual machines efficiently.
+![Memory troubleshooting 1](images/vm21.png)
 
-2. Common VT-x error
-You may encounter this error in VMware Workstation:
-VMware Workstation does not support
-nested virtualization on this host.
+![Memory troubleshooting 2](images/vm22.png)
 
-Module 'HV' power on failed.
+![Memory troubleshooting 3](images/vm23.png)
 
-Intel VT-x might be disabled if it has not
-been enabled in BIOS/firmware.
----->CMD
+![Memory troubleshooting 4](images/vm24.png)
 
-    systeminfo
-    
----its shows
+![Memory troubleshooting 5](images/vm25.png)
 
-Another possible Windows message:
-A hypervisor has been detected.
-Features required for Hyper-V will not be displayed.
+![Memory troubleshooting 6](images/vm26.png)
 
+![Memory troubleshooting 7](images/vm27.png)
 
-3. Main reasons for the error
-1. Intel VT-x is disabled in BIOS.
-2. Windows Hyper-V is using virtualization.
-3. Memory Integrity (VBS) is enabled.
-4. VMware Workstation cannot access hardware virtualization.
-5. Nested virtualization is not enabled for the virtual machine.
-4. How to solve the VT-x error
-Method 1: Enable Intel VT-x in BIOS
-1. Restart your laptop.
-2. Press F2 to enter BIOS.
-3. Find Intel Virtualization Technology.
-4. Change it to Enabled.
-5. Save and restart.
-Your BIOS virtualization is already enabled.
-Method 2: Disable Windows Hyper-V
---->Open CMD as Administrator:
-        bcdedit /set hypervisorlaunchtype off
+![Memory troubleshooting 8](images/vm28.png)
 
+---
 
----> Restart Windows.
+## Intel VT-x error in VMware Workstation
 
-Method 3: Disable Windows virtualization features
+Intel VT-x allows the processor to provide hardware virtualization. If VMware reports that VT-x is unavailable or nested virtualization is unsupported, inspect the complete virtual machine and Windows configuration.
 
---->Press Win + R, enter:
+Check Windows and CPU virtualization information:
 
-      optionalfeatures
+```powershell
+systeminfo
+```
 
+In Task Manager, open **Performance → CPU** and check **Virtualization**.
 
-Disable these if enabled:
-- Hyper-V
+### 1. Enable virtualization in BIOS or UEFI
+
+Restart the PC and enter firmware setup, commonly using `F2`, `Delete`, `Esc`, or `F10`. Look for an option named **Intel Virtualization Technology**, **Intel VT-x**, or **Virtualization** and enable it. Save and restart Windows.
+
+### 2. Check Windows virtualization features
+
+Open **Turn Windows features on or off**:
+
+```powershell
+optionalfeatures
+```
+
+Relevant features include:
+
 - Virtual Machine Platform
+- Windows Subsystem for Linux
 - Windows Hypervisor Platform
-- Windows Sandbox
-Restart Windows.
+- Microsoft Hyper-V, where it is available
 
-Note: This can affect Docker Desktop and WSL2.
-Method 4: Enable nested virtualization in VMware Workstation
-Since you are running ESXi inside VMware Workstation:
+Do not disable features or security protections merely to force VMware to work. WSL 2 needs Virtual Machine Platform and the Windows hypervisor. Disabling security features can reduce protection.
+
+### 3. Check and repair the hypervisor boot setting
+
+Display the current boot configuration:
+
+```powershell
+bcdedit /enum {current}
+```
+
+Enable the Windows hypervisor at boot:
+
+```powershell
+bcdedit /set hypervisorlaunchtype auto
+```
+
+Then restart Windows. Disabling the hypervisor is not a first-line repair and can prevent WSL 2 from starting:
+
+```powershell
+bcdedit /set hypervisorlaunchtype off
+```
+
+Only use this mode for controlled VMware troubleshooting, record the original configuration, and re-enable it afterward.
+
+### 4. Enable nested virtualization in VMware
+
 1. Shut down the ESXi virtual machine.
-2. Open VMware Workstation.
-3. Select ESXi VM → Settings.
-4. Go to Processors.
-5. Enable:
-   
-   Virtualize Intel VT-x/EPT or AMD-V/RVI
-6. Save and restart ESXi.
-7. Verify VT-x
-Open Command Prompt:
-     systeminfo
-Also check Task Manager → Performance → CPU → Virtualization.
+2. Open VMware Workstation **VM Settings**.
+3. Select **Processors**.
+4. Enable **Virtualize Intel VT-x/EPT or AMD-V/RVI**.
+5. Save and start the VM.
 
-For your nested ESXi setup, the most important setting is Virtualize Intel VT-x/EPT in VMware Workstation.
+For VMware and nested ESXi limitations, also review the VMware compatibility and hardware-virtualization documentation provided by VMware/Broadcom.
 
-You have already successfully installed ESXi and accessed its web interface. Your next task is to ensure nested virtualization is enabled and allocate sufficient RAM.
+---
 
+## Bridged network configuration
 
+For an ESXi VM using a bridged network:
 
-===========================================================================================================================
+1. In VMware Workstation, open **Edit → Virtual Network Editor**.
+2. Change settings as administrator if VMware requests elevation.
+3. Select `VMnet0`.
+4. Choose **Bridged** and select the physical network adapter that provides the host's LAN connection.
 
-IF THE NETWORK IS (BRIDGE NETWORK)
+![VMware network editor](images/vm31.png)
 
-STEP -1
- GO TO EDIT IN VMWARE ,CLICK VM NETWORK EDIT ,SELECT DOWN ADVANCE TO CHANEGE SETTINGS
+![VMnet0 device selection](images/vm32.png)
 
-  ![](images/vm31.png)
+Ensure the ESXi VM receives a valid IPv4 address from the same network or configure an appropriate static address. Test reachability from another device and verify no duplicate IPv4 address is in use.
 
-STEP-2
-GO TO VMNET0, AND SELECT NETWORK DEVICES OF YOUR OWN DEVICES
+---
 
- ![](images/vm32.png)
+## WSL 2 troubleshooting
 
+For WSL installation, error `0x80370102`, WSL 1/2 conversion, Hyper-V Manager visibility, networking, VMware compatibility, and recovery commands, see:
 
- ----------------------------------------------------------------------------------------------------------------------------
+[Documentation/WSL2-Troubleshooting.md](Documentation/WSL2-Troubleshooting.md)
 
-                                              --THANK YOU--   
+Quick checks:
 
-  ![](images/katherine-langford-portrait-beautiful-actress-3840x2160-1177.jpg)
+```powershell
+wsl --status
+wsl --list --verbose
+wsl --update
+wsl --shutdown
+```
 
+WSL distributions are managed by WSL and do not normally appear as ordinary Hyper-V Manager virtual machines. Windows 11 Home supports WSL 2 through Virtual Machine Platform without the full Hyper-V role.
+
+---
+
+## Virtualization learning objectives
+
+1. Understand Type 1 and Type 2 hypervisors.
+2. Learn nested virtualization.
+3. Configure VMware ESXi.
+4. Understand Windows virtualization infrastructure.
+5. Troubleshoot WSL 2.
+6. Compare Hyper-V-enabled and direct VMware configurations.
+7. Learn virtual networking and server administration.
+
+## Author
+
+Tharun
+
+## Purpose
+
+Educational virtualization laboratory and technical documentation.
